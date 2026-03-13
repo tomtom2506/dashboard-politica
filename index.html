@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+
+<meta charset="UTF-8">
+<title>Dashboard Politica</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:#f4f4f4;
+padding:40px;
+}
+
+h1{
+color:#333;
+}
+
+#status{
+margin-bottom:20px;
+font-weight:bold;
+}
+
+.news{
+background:white;
+padding:20px;
+margin-bottom:20px;
+border-radius:10px;
+box-shadow:0 3px 6px rgba(0,0,0,0.1);
+}
+
+.news h3{
+margin-top:0;
+}
+
+.news a{
+color:#0066cc;
+text-decoration:none;
+}
+
+.news a:hover{
+text-decoration:underline;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Dashboard Notizie Politiche</h1>
+
+<div id="status">Caricamento notizie...</div>
+
+<div id="news-container"></div>
+
+<script>
+
+const feeds = [
+
+{
+name: "ANSA Politica",
+url: "https://api.rss2json.com/v1/api.json?rss_url=https://www.ansa.it/sito/notizie/politica/politica_rss.xml"
+},
+
+{
+name: "Gazzetta Ufficiale",
+url: "https://api.rss2json.com/v1/api.json?rss_url=https://www.gazzettaufficiale.it/rss/SG"
+}
+
+];
+
+const container = document.getElementById("news-container");
+const status = document.getElementById("status");
+
+async function loadNews(){
+
+try{
+
+let allNews=[];
+
+for(const feed of feeds){
+
+const response = await fetch(feed.url);
+
+if(!response.ok){
+throw new Error("Feed non disponibile");
+}
+
+const data = await response.json();
+
+data.items.forEach(item => {
+
+allNews.push({
+source: feed.name,
+title: item.title,
+link: item.link,
+date: item.pubDate,
+description: item.description
+});
+
+});
+
+}
+
+status.innerText="";
+
+allNews.slice(0,20).forEach(news=>{
+
+let article=document.createElement("div");
+
+article.className="news";
+
+article.innerHTML=`
+
+<h3>${news.title}</h3>
+
+<p>${news.description.substring(0,150)}...</p>
+
+<small>${news.source} | ${news.date}</small>
+
+<br><br>
+
+<a href="${news.link}" target="_blank">Leggi articolo</a>
+
+`;
+
+container.appendChild(article);
+
+});
+
+}
+
+catch(error){
+
+status.innerText="Servizio momentaneamente non disponibile";
+
+}
+
+}
+
+loadNews();
+
+</script>
+
+</body>
+</html>
